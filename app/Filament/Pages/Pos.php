@@ -14,7 +14,7 @@ class Pos extends Page
 {
     protected static ?string $navigationIcon = 'heroicon-o-shopping-cart';
     protected static ?string $navigationLabel = 'POS Orders';
-    protected static ?string $title = 'POS';
+    protected static ?string $title = 'Transaksi';
     protected static ?string $slug = 'pos-orders';
     protected static ?string $navigationGroup = 'Transaksi';
 
@@ -165,6 +165,6 @@ class Pos extends Page
             ->success()
             ->send();
         
-        return redirect()->route('filament.admin.resources.orders.view', ['record' => $order->id]);
+        return redirect()->route('filament.admin.resources.orders.index', ['record' => $order->id]);
     }
 }

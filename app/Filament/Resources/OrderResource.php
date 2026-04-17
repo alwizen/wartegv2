@@ -274,17 +274,30 @@ class OrderResource extends Resource
                 Tables\Columns\TextColumn::make('#')
                     ->rowIndex(),
                 Tables\Columns\TextColumn::make('order_date')
-                    ->searchable(),
+                    ->searchable()
+                    ->label('Tanggal')
+                    ->date('d M Y'),
                 Tables\Columns\TextColumn::make('order_number')
-                    ->searchable(),
+                    ->searchable()
+                    ->label('No Pesanan'),
                 Tables\Columns\TextColumn::make('customer_name')
-                    ->searchable(),
-                Tables\Columns\BadgeColumn::make('payment_status')
-                    ->colors([
-                        'success' => 'paid',
-                        'warning' => 'pending',
-                        'danger' => 'overdue',
-                    ]),
+                    ->searchable()
+                    ->label('Nama Customer'),
+                 Tables\Columns\TextColumn::make('payment_status')
+                    ->label('Status Pembayaran')
+                    ->badge()
+                    ->color(fn(string $state): string => match ($state) {
+                        'paid' => 'success',
+                        'pending' => 'warning',
+                        'overdue' => 'danger',
+                        default => 'gray',
+                    })
+                    ->formatStateUsing(fn(string $state): string => match ($state) {
+                        'paid' => 'Lunas',
+                        'pending' => 'Belum Lunas',
+                        'overdue' => 'Jatuh Tempo',
+                        default => $state,
+                    }),
                 Tables\Columns\TextColumn::make('total_amount')
                     ->money('IDR')
                     ->sortable()

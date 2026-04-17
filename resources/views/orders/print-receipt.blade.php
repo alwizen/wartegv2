@@ -26,7 +26,7 @@
 {{ str_repeat('+', $width) }}
 {{ centerText('* Warung Nasi NANI / BAYU *', $width) }}
 {{ centerText('TPI Pelabuhan Tegal Kota', $width) }}
-{{ centerText('0815-6951-180', $width) }}
+{{ centerText('0859-7524-6535', $width) }}
 
 NOTA PESANAN #{{ $order->order_number }}
 Tanggal Pesanan: {{ date('d/m/Y', strtotime($order->order_date)) }}

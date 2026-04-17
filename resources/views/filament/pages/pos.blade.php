@@ -17,7 +17,7 @@
                     
                     <div>
                         <label for="customer_name" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Nama Pelanggan</label>
-                        <input type="text" wire:model="customer_name" id="customer_name" placeholder="Masukkan nama pelanggan" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-primary-500 focus:ring-primary-500 sm:text-sm dark:bg-gray-700 dark:border-gray-600 dark:text-white">
+                        <input type="text" wire:model="customer_name" required id="customer_name" placeholder="Masukkan nama pelanggan" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-primary-500 focus:ring-primary-500 sm:text-sm dark:bg-gray-700 dark:border-gray-600 dark:text-white">
                     </div>
                 </div>
             </div>
@@ -108,7 +108,7 @@
                         class="w-full mt-4 bg-primary-600 hover:bg-primary-700 text-white font-bold py-2 px-4 rounded focus:outline-none focus:shadow-outline-primary transition-colors"
                         @if(empty($cart)) disabled @endif
                     >
-                        Checkout
+                        Proses
                     </button>
                 </div>
             </div>
