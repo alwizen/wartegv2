@@ -40,132 +40,140 @@ class PaymentReport extends Page implements Tables\Contracts\HasTable
         return $table
             ->query(Order::query())
             ->columns([
-                Tables\Columns\TextColumn::make('order_number')
-                    ->label('Nomor Order')
-                    ->searchable()
-                    ->sortable(),
-                Tables\Columns\TextColumn::make('order_date')
-                    ->label('Tanggal Order')
-                    ->date('d/m/Y')
-                    ->sortable(),
-                Tables\Columns\TextColumn::make('customer_name')
-                    ->label('Pelanggan')
-                    ->searchable()
-                    ->sortable(),
-     
-                Tables\Columns\TextColumn::make('payment_status')
-                    ->label('Status Pembayaran')
-                    ->badge()
-                    ->formatStateUsing(fn(string $state): string => match ($state) {
-                        'paid' => 'Lunas',
-                        'pending' => 'Tertunda',
-                        'overdue' => 'Jatuh Tempo',
-                        default => $state,
-                    })
-                    ->color(fn(string $state): string => match ($state) {
-                        'paid' => 'success',
-                        'pending' => 'warning',
-                        'overdue' => 'danger',
-                        default => 'gray',
-                    }),
-                Tables\Columns\TextColumn::make('total_amount')
-                    ->label('Total Pembayaran')
-                    ->money('IDR')
-                    ->sortable(),
-            ])
+            Tables\Columns\TextColumn::make('order_number')
+            ->label('Nomor Order')
+            ->searchable()
+            ->sortable(),
+            Tables\Columns\TextColumn::make('order_date')
+            ->label('Tanggal Order')
+            ->date('d/m/Y')
+            ->sortable(),
+            Tables\Columns\TextColumn::make('customer_name')
+            ->label('Pelanggan')
+            ->searchable()
+            ->sortable(),
+
+            Tables\Columns\TextColumn::make('payment_status')
+            ->label('Status Pembayaran')
+            ->badge()
+            ->formatStateUsing(fn(string $state): string => match ($state) {
+            'paid' => 'Lunas',
+            'pending' => 'Tertunda',
+            'overdue' => 'Jatuh Tempo',
+            default => $state,
+        })
+            ->color(fn(string $state): string => match ($state) {
+            'paid' => 'success',
+            'pending' => 'warning',
+            'overdue' => 'danger',
+            default => 'gray',
+        }),
+            Tables\Columns\TextColumn::make('total_amount')
+            ->label('Total Pembayaran')
+            ->money('IDR')
+            ->sortable(),
+        ])
             // ->defaultSort('order_date', 'desc')
             ->defaultPaginationPageOption(50)
             ->defaultSort('created_at', 'desc')
             ->filters([
-                SelectFilter::make('payment_status')
-                    ->label('Status Pembayaran')
-                    ->options([
-                        'paid' => 'Lunas',
-                        'pending' => 'Tertunda',
-                    ]),
-                Filter::make('order_date')
-                    ->form([
-                        Forms\Components\DatePicker::make('order_date_from')
-                            ->label('Dari Tanggal'),
-                        Forms\Components\DatePicker::make('order_date_until')
-                            ->label('Sampai Tanggal'),
-                    ])
-                    ->query(function (Builder $query, array $data): Builder {
-                        return $query
-                            ->when(
-                                $data['order_date_from'],
-                                fn(Builder $query, $date): Builder => $query->whereDate('order_date', '>=', $date),
-                            )
-                            ->when(
-                                $data['order_date_until'],
-                                fn(Builder $query, $date): Builder => $query->whereDate('order_date', '<=', $date),
-                            );
-                    }),
-
+            SelectFilter::make('payment_status')
+            ->label('Status Pembayaran')
+            ->options([
+                'paid' => 'Lunas',
+                'pending' => 'Tertunda',
+            ]),
+            Filter::make('order_date')
+            ->form([
+                Forms\Components\DatePicker::make('order_date_from')
+                ->label('Dari Tanggal'),
+                Forms\Components\DatePicker::make('order_date_until')
+                ->label('Sampai Tanggal'),
             ])
+            ->query(function (Builder $query, array $data): Builder {
+            return $query
+                ->when(
+                $data['order_date_from'],
+            fn(Builder $query, $date): Builder => $query->whereDate('order_date', '>=', $date),
+            )
+                ->when(
+                $data['order_date_until'],
+            fn(Builder $query, $date): Builder => $query->whereDate('order_date', '<=', $date),
+            );
+        }),
+
+        ])
             ->actions([
-                Tables\Actions\Action::make('markAsPaid')
-                    ->label('Tandai Lunas')
-                    ->icon('heroicon-o-check-circle')
-                    ->color('success')
-                    ->visible(fn(Order $record) => $record->payment_status !== 'paid')
-                    ->action(function (Order $record) {
-                        $record->payment_status = 'paid';
-                        $record->save();
+            Tables\Actions\Action::make('markAsPaid')
+            ->label('Tandai Lunas')
+            ->icon('heroicon-o-check-circle')
+            ->color('success')
+            ->requiresConfirmation()
+            ->modalHeading('Tandai tagihan sebagai lunas?')
+            ->modalDescription('Apakah Anda yakin ingin menandai pesanan ini sebagai lunas?')
+            ->visible(fn(Order $record) => $record->payment_status !== 'paid')
+            ->action(function (Order $record) {
+            $record->payment_status = 'paid';
+            $record->save();
 
-                        Notification::make()
-                            ->title('Pembayaran berhasil diubah menjadi lunas!')
-                            ->success()
-                            ->send();
-                    }),
+            Notification::make()
+                ->title('Pembayaran berhasil diubah menjadi lunas!')
+                ->success()
+                ->send();
+        }),
 
-                Tables\Actions\Action::make('print')
-                    ->label('Cetak Nota')
-                    ->icon('heroicon-o-printer')
-                    ->action(function (Order $record) {
-                        // Generate print view
-                        return response()->streamDownload(function () use ($record) {
-                            echo view('orders.print-receipt', [
-                                'order' => $record,
-                                'orderItems' => $record->orderItems,
-                            ])->render();
-                        }, $record->order_number . '.txt');
-                    })
-                    ->tooltip('Print struk pesanan'),
-            ])
+            Tables\Actions\Action::make('print')
+            ->label('Cetak Nota')
+            ->icon('heroicon-o-printer')
+            ->action(function (Order $record) {
+            // Generate print view
+            return response()->streamDownload(function () use ($record) {
+                    echo view('orders.print-receipt', [
+                    'order' => $record,
+                    'orderItems' => $record->orderItems,
+                    ])->render();
+                }
+                    , $record->order_number . '.txt');
+            })
+            ->tooltip('Print struk pesanan'),
+        ])
 
             ->bulkActions([
-                Tables\Actions\BulkActionGroup::make([
-                    Tables\Actions\BulkAction::make('markAsPaid')
-                        ->label('Tandai Lunas')
-                        ->icon('heroicon-o-check-circle')
-                        ->action(function (Collection $records) {
-                            $records->each(function ($record) {
-                                $record->payment_status = 'paid';
-                                $record->save();
-                            });
+            Tables\Actions\BulkActionGroup::make([
+                Tables\Actions\BulkAction::make('markAsPaid')
+                ->label('Tandai Lunas')
+                ->icon('heroicon-o-check-circle')
+                ->requiresConfirmation()
+                ->action(function (Collection $records) {
+            $records->each(function ($record) {
+                    $record->payment_status = 'paid';
+                    $record->save();
+                }
+                    );
 
-                            Notification::make()
-                                ->title('Pembayaran berhasil diubah menjadi lunas!')
-                                ->success()
-                                ->send();
-                        }),
-                    Tables\Actions\BulkAction::make('markAsPending')
-                        ->label('Tandai Belum Lunas')
-                        ->icon('heroicon-o-exclamation-circle')
-                        ->color('danger')
-                        ->action(function (Collection $records) {
-                            $records->each(function ($record) {
-                                $record->payment_status = 'pending';
-                                $record->save();
-                            });
+                Notification::make()
+                        ->title('Pembayaran berhasil diubah menjadi lunas!')
+                        ->success()
+                        ->send();
+            }),
+                Tables\Actions\BulkAction::make('markAsPending')
+                ->label('Tandai Belum Lunas')
+                ->icon('heroicon-o-exclamation-circle')
+                ->color('danger')
+                ->requiresConfirmation()
+                ->action(function (Collection $records) {
+            $records->each(function ($record) {
+                    $record->payment_status = 'pending';
+                    $record->save();
+                }
+                    );
 
-                            Notification::make()
-                                ->title('Pembayaran berhasil diubah menjadi belum lunas!')
-                                ->warning()
-                                ->send();
-                        }),
-                ]),
-            ]);
+                Notification::make()
+                        ->title('Pembayaran berhasil diubah menjadi belum lunas!')
+                        ->warning()
+                        ->send();
+            }),
+            ]),
+        ]);
     }
 }
