@@ -32,7 +32,7 @@ class AdminPanelProvider extends PanelProvider
             ->path('admin')
             ->login()
             ->sidebarCollapsibleOnDesktop()
-            ->spa()
+            // ->spa()
             ->colors([
                 'primary' => Color::hex('#0097b2'),
             ])
