@@ -6,6 +6,7 @@ use App\Models\Order;
 use App\Models\Product;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
+use Filament\Actions\Action;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
 use Livewire\Attributes\On;
@@ -164,7 +165,24 @@ class Pos extends Page
             ->title('Pesanan berhasil dibuat!')
             ->success()
             ->send();
-        
-        return redirect()->route('filament.admin.resources.orders.index', ['record' => $order->id]);
+    }
+
+    public function checkoutAction(): Action
+    {
+        return Action::make('checkoutAction')
+            ->label('Proses')
+            ->button()
+            ->color('primary')
+            ->requiresConfirmation()
+            ->modalHeading('Konfirmasi Proses')
+            ->modalDescription('Apakah Anda yakin ingin memproses pesanan ini?')
+            ->modalSubmitActionLabel('Ya, Proses')
+            ->disabled(fn () => empty($this->cart))
+            ->extraAttributes([
+                'class' => 'w-full mt-4 justify-center',
+            ])
+            ->action(function () {
+                $this->checkout();
+            });
     }
 }
